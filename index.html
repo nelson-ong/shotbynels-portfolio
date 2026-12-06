@@ -223,7 +223,11 @@ nav a:hover{color:var(--ink)}
 .about .label{grid-column:1 / span 3;color:var(--muted)}
 .about .body{grid-column:4 / span 6;display:grid;gap:18px}
 .about .body p{font-size:19px;line-height:1.5;max-width:52ch}
-.about ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--muted)}
+.svc{display:grid;gap:12px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.svc-list{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 32px;counter-reset:svc}
+.svc-list li{counter-increment:svc;display:flex;align-items:baseline;gap:12px;font-size:17px;line-height:1.35;letter-spacing:-.01em;color:var(--ink)}
+.svc-list li::before{content:counter(svc,decimal-leading-zero);font:400 11px/1 var(--mono);color:var(--muted);flex:none;width:18px}
+@media (max-width:560px){.svc-list{grid-template-columns:1fr}}
 @media (max-width:760px){.about .label,.about .body{grid-column:1 / -1}}
 
 .contact{border-top:1px solid var(--ink);padding:40px 0 28px}
@@ -440,7 +444,7 @@ let PROJECTS = [
     <div class="label mono">About</div>
     <div class="body">
       <div id="aboutText" style="display:grid;gap:14px"></div>
-      <ul class="mono" id="services"></ul>
+      <div class="svc"><span class="mlab mono">Services</span><ol class="svc-list" id="services"></ol></div>
     </div>
   </section>
 
@@ -646,8 +650,9 @@ document.getElementById("tagline").innerHTML = String(SITE.tagline || "").split(
   .map(x => `<li>${esc(x.charAt(0).toUpperCase() + x.slice(1).toLowerCase())}</li>`).join("");
 document.getElementById("aboutText").innerHTML = String(SITE.about || "").split(/\n\s*\n|\n/).filter(x => x.trim())
   .map(x => `<p>${esc(x.trim())}</p>`).join("");
-document.getElementById("services").innerHTML = String(SITE.services || "").split(",").map(x => x.trim()).filter(Boolean)
-  .map(x => `<li>${esc(x)}</li>`).join("");
+// Services: split on commas, dots, slashes or " - " and tidy the capitals ("BRAND & PRODUCT FILMS" → "Brand & product films")
+document.getElementById("services").innerHTML = String(SITE.services || "").split(/\s*(?:,|·|•|\||\/|\s[-–—]\s)\s*/).map(x => x.trim()).filter(Boolean)
+  .map(x => { const t = x === x.toUpperCase() ? x.charAt(0) + x.slice(1).toLowerCase() : x; return `<li>${esc(t)}</li>`; }).join("");
 document.getElementById("contactHeading").textContent = SITE.contactHeading || "Start a project";
 
 // ---- Header + hero bits ----
