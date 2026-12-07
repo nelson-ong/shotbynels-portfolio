@@ -101,6 +101,15 @@ nav a:hover{color:var(--ink)}
 
 /* Work */
 .work{padding:clamp(80px,10vw,140px) 0 40px}
+/* Category pills */
+.filters.cats{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 4px}
+.cat{display:inline-flex;align-items:center;gap:8px;font:500 15px/1 var(--sans);letter-spacing:-.01em;color:var(--ink);padding:11px 16px;border:1px solid var(--line);border-radius:999px;background:transparent;transition:background .25s,color .25s,border-color .25s}
+.cat .n{font:400 11px/1 var(--mono);color:var(--muted);transition:color .25s}
+.cat:hover{border-color:var(--ink)}
+.cat[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.cat[aria-pressed="true"] .n{color:rgba(242,242,240,.6)}
+@media (max-width:760px){.filters.cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * clamp(16px,3.2vw,48px));padding-right:clamp(16px,3.2vw,48px)}.cats::-webkit-scrollbar{display:none}.cat{flex:none}}
+.ctag{position:absolute;left:10px;top:10px;font:500 12px/1 var(--sans);letter-spacing:-.005em;color:var(--ink);background:rgba(242,242,240,.92);backdrop-filter:blur(6px);padding:6px 10px;border-radius:999px}
 .work-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--ink)}
 .work-bar h2{font-size:clamp(24px,2.6vw,34px);font-weight:500;letter-spacing:-.03em}
 .controls{display:flex;flex-wrap:wrap;gap:12px 36px;align-items:center}
@@ -130,7 +139,7 @@ nav a:hover{color:var(--ink)}
 .tile .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(.15);transition:transform .9s var(--ease),filter .5s}
 .tile:hover .img img{transform:scale(1.04);filter:none}
 .row .n{font-size:11px;color:var(--muted);margin-left:12px;vertical-align:middle;letter-spacing:.02em}
-.badge{position:absolute;left:10px;top:10px;background:rgba(242,242,240,.92);padding:4px 8px;font-size:11px}
+.badge{position:absolute;right:10px;top:10px;border-radius:999px;background:rgba(242,242,240,.92);padding:4px 8px;font-size:11px}
 .strip{display:flex;flex-wrap:wrap;gap:6px 22px;border-top:1px solid var(--line);padding-top:12px}
 .strip button{color:var(--muted);padding:2px 0;transition:color .2s}
 .strip button:hover,.strip button[aria-pressed="true"]{color:var(--ink)}
@@ -164,10 +173,11 @@ nav a:hover{color:var(--ink)}
   .strip > *{flex:none;white-space:nowrap}
 }
 .tile .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
-.tile .cap{display:flex;justify-content:space-between;gap:12px}
-.tile .cap b{font-weight:500;letter-spacing:-.015em}
+.tile .cap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:6px}
+.tile .cap b{font-size:clamp(22px,1.9vw,28px);line-height:1.1;font-weight:500;letter-spacing:-.035em;transition:color .25s}
+.tile:hover .cap b{color:var(--accent)}
 .tile .cap span{color:var(--muted)}
-.tile .sub{color:var(--muted);margin-top:-6px}
+.tile .sub{color:var(--muted);font-size:14px;margin-top:-4px}
 [hidden]{display:none!important}
 
 /* Cursor preview (index view, desktop only) */
@@ -421,24 +431,18 @@ let PROJECTS = [
 
   <section class="work" id="work">
     <div class="work-bar">
-      <h2>Index</h2>
-      <div class="controls mono">
-        <div class="filters" id="filters" role="group" aria-label="Filter by type of work"></div>
-        <div class="views" role="group" aria-label="View">
-          <button class="f" type="button" data-view="list" aria-pressed="true">List</button>
-          <button class="f" type="button" data-view="grid" aria-pressed="false">Grid</button>
-        </div>
+      <h2>Work</h2>
+      <div class="views mono" role="group" aria-label="View">
+        <button class="f" type="button" data-view="grid" aria-pressed="true">Grid</button>
+        <button class="f" type="button" data-view="list" aria-pressed="false">List</button>
       </div>
     </div>
-    <ol class="list" id="list"></ol>
-    <div class="grid" id="grid" hidden></div>
+    <div class="filters cats" id="filters" role="group" aria-label="Filter by type of work"></div>
+    <div class="grid" id="grid"></div>
+    <ol class="list" id="list" hidden></ol>
   </section>
 
 
-  <section class="clients-sec rise" id="clientsSec">
-    <div class="clients-head mono"><span>Stills</span><span id="clientCount"></span></div>
-    <div class="marquee" id="marquee" aria-label="Stills from recent work" data-lenis-prevent-touch><div class="track" id="track"></div></div>
-  </section>
 
   <section class="about" id="about">
     <div class="label mono">About</div>
@@ -726,7 +730,7 @@ const countFor = c => c === "All" ? shown.length : shown.filter(p => p.category 
 let active = "All";
 const filters = document.getElementById("filters");
 filters.innerHTML = cats.map(c =>
-  `<button class="f" type="button" data-cat="${esc(c)}" aria-pressed="${c==="All"}">${esc(c)}<sup>${countFor(c)}</sup></button>`).join("");
+  `<button class="cat" type="button" data-cat="${esc(c)}" aria-pressed="${c==="All"}">${esc(c)}<span class="n">${countFor(c)}</span></button>`).join("");
 filters.addEventListener("click", e => {
   const b = e.target.closest("[data-cat]"); if(!b) return;
   active = b.dataset.cat;
@@ -735,7 +739,7 @@ filters.addEventListener("click", e => {
 });
 
 // ---- Views ----
-let view = "list";
+let view = "grid";
 document.querySelector(".views").addEventListener("click", e => {
   const b = e.target.closest("[data-view]"); if(!b) return;
   view = b.dataset.view;
@@ -760,7 +764,7 @@ function render(){
   grid.innerHTML = items.map(p => {
     const th = thumbHTML(projThumb(p));
     return `<button class="tile" type="button" data-i="${p.i}" aria-label="Play ${esc(p.title)}">
-      <div class="img">${th || `<div class="ph mono">No thumbnail</div>`}${vids(p).length > 1 ? `<span class="badge mono">${vids(p).length} films</span>` : ""}</div>
+      <div class="img">${th || `<div class="ph mono">No thumbnail</div>`}<span class="ctag">${esc(p.category)}</span>${vids(p).length > 1 ? `<span class="badge mono">${vids(p).length} films</span>` : ""}</div>
       <div class="cap"><b>${esc(p.title)}</b><span class="mono">${esc(p.year ?? "")}</span></div>
       <div class="sub">${esc(p.role)}</div>
     </button>`;
@@ -773,61 +777,6 @@ function render(){
   }
 }
 render();
-
-// ---- Stills carousel: Stills tab in the Sheet, or frames from your project videos ----
-(function(){
-  const imgSrc = l => imgUrl(l, 1000);
-  let items;
-  // 1) Projects tab → "Still" column: tick (or yes) a video to feature it; or paste an image link to use that frame
-  const picked = [];
-  shown.forEach(p => vids(p).forEach((v, n) => {
-    const st = String(v.still || "").trim();
-    if(!st || /^(false|no|n|0)$/i.test(st)) return;
-    const custom = /^https?:|^\//i.test(st) ? st : "";
-    const t = custom ? { img: imgSrc(custom) } : vThumb(v, 1000);
-    if(t.img || t.video) picked.push({ t, caption: (vids(p).length > 1 ? v.label : "") || p.title, i: p.i, v: n });
-  }));
-  if(picked.length){
-    items = picked;
-  } else if(Array.isArray(SITE.stills) && SITE.stills.length){
-    items = SITE.stills.map(x => {
-      const p = x.project ? PROJECTS.findIndex(q => q.title.toLowerCase() === x.project.toLowerCase()) : -1;
-      return { t: { img: imgSrc(x.image) }, caption: x.caption || (p > -1 ? PROJECTS[p].title : ""), i: p };
-    });
-  } else {
-    items = [];
-    shown.forEach(p => {
-      vids(p).forEach((v, n) => { const t = vThumb(v, 1000); if(t.img || t.video) items.push({ t, caption: v.label || p.title, i: p.i, v: n }); });
-    });
-    // drop exact duplicates
-    const key = x => x.t.img || x.t.video;
-    items = items.filter((x, k) => items.findIndex(y => key(y) === key(x)) === k);
-  }
-  const sec = document.getElementById("clientsSec");
-  if(!items.length){ sec.remove(); return; }
-  document.getElementById("clientCount").textContent = pad(items.length);
-  const one = items.map(x => {
-    const inner = `${thumbHTML(x.t)}${x.caption ? `<figcaption>${esc(x.caption)}</figcaption>` : ""}`;
-    return x.i > -1
-      ? `<button type="button" class="still" data-i="${x.i}" data-sv="${x.v ?? 0}" aria-label="Play ${esc(x.caption)}">${inner}</button>`
-      : `<figure class="still">${inner}</figure>`;
-  }).join("");
-  const track = document.getElementById("track");
-  track.innerHTML = `<div style="display:flex" class="grp">${one}</div>`;
-  const grp = track.firstElementChild;
-  // phones and touch screens get a swipeable strip instead of the auto-scroll loop
-  if(matchMedia("(hover: none), (max-width: 760px)").matches){
-    document.getElementById("marquee").classList.add("swipe");
-    sec.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if(b) openProject(+b.dataset.i, b, +(b.dataset.sv || 0)); });
-    return;
-  }
-  let guard = 0;
-  while(grp.scrollWidth < innerWidth * 1.2 && guard++ < 20) grp.insertAdjacentHTML("beforeend", one);
-  track.insertAdjacentHTML("beforeend", `<div style="display:flex" class="grp dup" aria-hidden="true">${grp.innerHTML.replace(/<button /g, '<button tabindex="-1" ')}</div>`);
-  const setDur = () => track.style.setProperty("--dur", Math.max(20, grp.scrollWidth / 45) + "s");
-  setDur(); addEventListener("load", setDur);
-  sec.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if(b) openProject(+b.dataset.i, b, +(b.dataset.sv || 0)); });
-})();
 
 // ---- Cursor-follow preview in list view ----
 const preview = document.getElementById("preview");
